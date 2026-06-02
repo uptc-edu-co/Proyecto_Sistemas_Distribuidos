@@ -16,6 +16,9 @@ export class AppService implements OnModuleInit {
       if (!exists) {
         await this.elasticsearchService.indices.create({
           index: AUDIT_INDEX,
+          settings: {
+            number_of_replicas: 0,
+          },
           mappings: {
             properties: {
               timestamp: { type: 'date' },

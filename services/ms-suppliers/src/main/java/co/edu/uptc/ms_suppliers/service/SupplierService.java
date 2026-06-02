@@ -10,6 +10,7 @@ import org.springframework.util.StringUtils;
 
 import co.edu.uptc.shared.exceptions.ResourceNotFoundException;
 import co.edu.uptc.shared.exceptions.ValidationException;
+import co.edu.uptc.shared.security.RoleScopeCatalog;
 import co.edu.uptc.ms_suppliers.dto.SupplierRequest;
 import co.edu.uptc.ms_suppliers.dto.SupplierResponse;
 import co.edu.uptc.ms_suppliers.dto.UpdateSupplierRequest;
@@ -26,18 +27,18 @@ public class SupplierService {
     private final SupplierRepository supplierRepository;
     private final SupplierEventPublisher eventPublisher;
 
-    public SupplierResponse createSupplier(SupplierRequest request) {
+    public SupplierResponse createSupplier(SupplierRequest request, String changedBy, String scopes) {
         if (supplierRepository.existsByNit(request.getNit())) {
             throw new ValidationException("El NIT ya existe: " + request.getNit());
         }
 
         Supplier saved = supplierRepository.save(request.toModel());
-        publishAuditEvent("CREATE_SUPPLIER", saved);
+        publishAuditEvent("CREATE_SUPPLIER", saved, changedBy, RoleScopeCatalog.inferRoleFromScopesHeader(scopes));
 
         return SupplierResponse.fromModel(saved);
     }
 
-    public SupplierResponse updateSupplier(UUID id, UpdateSupplierRequest request) {
+    public SupplierResponse updateSupplier(UUID id, UpdateSupplierRequest request, String changedBy, String scopes) {
         Supplier existing = findByIdOrThrow(id);
         Supplier updates = request.toModel();
 
@@ -45,7 +46,7 @@ public class SupplierService {
         applyUpdates(existing, updates);
 
         Supplier saved = supplierRepository.save(existing);
-        publishAuditEvent("UPDATE_SUPPLIER", saved);
+        publishAuditEvent("UPDATE_SUPPLIER", saved, changedBy, RoleScopeCatalog.inferRoleFromScopesHeader(scopes));
         return SupplierResponse.fromModel(saved);
     }
 
@@ -89,9 +90,20 @@ public class SupplierService {
         }
     }
 
-    private void publishAuditEvent(String eventType, Supplier supplier) {
+    private void publishAuditEvent(String eventType, Supplier supplier, String changedBy, String role) {
         try {
-            eventPublisher.sendAuditLog(eventType, supplier);
+            eventPublisher.sendAuditLog(
+                    eventType,
+                    supplier.getId(),
+                    supplier.getNit(),
+                    supplier.getName(),
+                    supplier.getEmail(),
+                    supplier.getPhone(),
+                    supplier.getLegalRepresentative(),
+                    supplier.getIsActive(),
+                    changedBy,
+                    role
+            );
             log.info("Evento de auditoría '{}' enviado para proveedor id={}", eventType, supplier.getId());
         } catch (Exception e) {
             log.warn("Kafka no disponible al enviar '{}' para id={}: {}", eventType, supplier.getId(), e.getMessage());
