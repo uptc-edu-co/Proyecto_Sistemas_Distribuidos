@@ -36,6 +36,7 @@ public final class RoleScopeCatalog {
             ROLE_OFFICER, Set.of(
                     CREATE_CONTRACT,
                     UPDATE_CONTRACT,
+                    CREATE_SUPPLIER,
                     VIEW_CONTRACTS,
                     VIEW_CONTRACTS_BY_ID,
                     VIEW_SUPPLIERS
