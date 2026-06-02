@@ -4,8 +4,8 @@ WORKDIR /app
 # Stage: development
 FROM base AS development
 COPY pom.xml .
+RUN mvn dependency:go-offline || true
 COPY src ./src
-# Optionally map volume to /app
 CMD ["mvn", "spring-boot:run", "-Dspring-boot.run.profiles=dev"]
 
 # Stage: builder

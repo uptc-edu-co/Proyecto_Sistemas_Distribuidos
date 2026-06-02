@@ -81,6 +81,9 @@ public class SupplierService {
         if (StringUtils.hasText(source.getPhone())) {
             target.setPhone(source.getPhone());
         }
+        if (StringUtils.hasText(source.getLegalRepresentative())) {
+            target.setLegalRepresentative(source.getLegalRepresentative());
+        }
         if (source.getIsActive() != null) {
             target.setIsActive(source.getIsActive());
         }
