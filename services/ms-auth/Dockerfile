@@ -8,6 +8,7 @@ COPY shared/pom.xml ./shared/
 COPY ms-auth/pom.xml ./ms-auth/
 COPY ms-contracts/pom.xml ./ms-contracts/
 COPY ms-suppliers/pom.xml ./ms-suppliers/
+RUN mvn dependency:go-offline -pl ms-auth -am || true
 COPY shared/src ./shared/src
 COPY ms-auth/src ./ms-auth/src
 # In dev we run specific module

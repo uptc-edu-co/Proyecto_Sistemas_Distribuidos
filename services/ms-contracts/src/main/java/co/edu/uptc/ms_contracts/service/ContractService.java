@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import co.edu.uptc.shared.exceptions.ResourceNotFoundException;
+import co.edu.uptc.shared.security.RoleScopeCatalog;
 import co.edu.uptc.ms_contracts.client.SupplierClient;
 import co.edu.uptc.ms_contracts.dto.ContractResponse;
 import co.edu.uptc.ms_contracts.dto.CreateContractRequest;
@@ -40,8 +41,8 @@ public class ContractService {
     }
 
     @Transactional
-    public ContractResponse createContract(CreateContractRequest req) {
-        
+    public ContractResponse createContract(CreateContractRequest req, String changedBy, String scopes) {
+
         var supplier = supplierClient.getSupplierById(req.getSupplierId());
 
         validationService.validate(req);
@@ -57,7 +58,7 @@ public class ContractService {
         contract = repository.save(contract);
         log.info("Contract created id={} uuid={}", contract.getId(), contract.getId());
 
-        eventPublisher.publishContractCreated(contract);
+        publishAuditEvent("CREATE_CONTRACT", contract, changedBy, RoleScopeCatalog.inferRoleFromScopesHeader(scopes));
 
         try {
             pdfService.generateAndStore(contract, supplier);
@@ -69,7 +70,7 @@ public class ContractService {
     }
 
     @Transactional
-    public ContractResponse updateContract(UUID id, UpdateContractRequest req) {
+    public ContractResponse updateContract(UUID id, UpdateContractRequest req, String changedBy, String scopes) {
 
         // 1. Buscar contrato
         Contract contract = repository.findById(id)
@@ -101,9 +102,32 @@ public class ContractService {
         contract = repository.save(contract);
 
         // 6. Publicar evento
-        eventPublisher.publishContractUpdated(contract);
+        publishAuditEvent("UPDATE_CONTRACT", contract, changedBy, RoleScopeCatalog.inferRoleFromScopesHeader(scopes));
 
         return ContractResponse.fromModel(contract);
+    }
+
+    private void publishAuditEvent(String eventType, Contract contract, String changedBy, String role) {
+        try {
+            eventPublisher.sendAuditLog(
+                    eventType,
+                    contract.getId(),
+                    contract.getContractNumber(),
+                    contract.getSupplierId(),
+                    contract.getSubject(),
+                    contract.getStartDate(),
+                    contract.getEndDate(),
+                    contract.getBudget(),
+                    contract.getStatus(),
+                    contract.getVersion(),
+                    contract.getCreatedAt(),
+                    changedBy,
+                    role
+            );
+            log.info("Evento de auditoría '{}' enviado para contrato id={}", eventType, contract.getId());
+        } catch (Exception e) {
+            log.warn("Kafka no disponible al enviar '{}' para id={}: {}", eventType, contract.getId(), e.getMessage());
+        }
     }
 
     public List<ContractResponse> getContracts() {

@@ -16,15 +16,19 @@ public class UpdateSupplierRequest {
     private String phone;
 
     @Nullable
+    private String legalRepresentative;
+
+    @Nullable
     private Boolean is_active;
 
     public UpdateSupplierRequest() {
     }
 
-    public UpdateSupplierRequest(String name, String email, String phone, Boolean is_active) {
+    public UpdateSupplierRequest(String name, String email, String phone, String legalRepresentative, Boolean is_active) {
         this.name = name;
         this.email = email;
         this.phone = phone;
+        this.legalRepresentative = legalRepresentative;
         this.is_active = is_active;
     }
 
@@ -52,6 +56,14 @@ public class UpdateSupplierRequest {
         this.phone = phone;
     }
 
+    public String getLegalRepresentative() {
+        return legalRepresentative;
+    }
+
+    public void setLegalRepresentative(String legalRepresentative) {
+        this.legalRepresentative = legalRepresentative;
+    }
+
     public Boolean isActive() {
         return is_active;
     }
@@ -65,6 +77,7 @@ public class UpdateSupplierRequest {
         supplier.setName(this.name);
         supplier.setEmail(this.email);
         supplier.setPhone(this.phone);
+        supplier.setLegalRepresentative(this.legalRepresentative);
         supplier.setIsActive(this.is_active);
         return supplier;
     }

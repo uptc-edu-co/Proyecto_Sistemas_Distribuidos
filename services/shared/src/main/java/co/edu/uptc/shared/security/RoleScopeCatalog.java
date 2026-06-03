@@ -1,8 +1,11 @@
 package co.edu.uptc.shared.security;
 
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public final class RoleScopeCatalog {
 
@@ -64,5 +67,31 @@ public final class RoleScopeCatalog {
         Set<String> scopes = new LinkedHashSet<>();
         ROLE_SCOPES.values().forEach(scopes::addAll);
         return Set.copyOf(scopes);
+    }
+
+    /**
+     * Infiere el nombre del rol a partir de la lista de scopes (header X-Scopes).
+     * Orden de precedencia: ADMIN > AUDITOR > OFFICER > USER.
+     */
+    public static String inferRoleFromScopes(Collection<String> scopes) {
+        if (scopes == null || scopes.isEmpty()) return ROLE_USER;
+        Set<String> s = scopes instanceof Set ? (Set<String>) scopes : Set.copyOf(scopes);
+
+        if (s.contains(ADMIN_ROLES)) return ROLE_ADMIN;
+        if (s.contains(VIEW_AUDIT) && !s.contains(CREATE_SUPPLIER) && !s.contains(CREATE_CONTRACT)) return ROLE_AUDITOR;
+        if (s.contains(CREATE_SUPPLIER) || s.contains(CREATE_CONTRACT)) return ROLE_OFFICER;
+        return ROLE_USER;
+    }
+
+    /**
+     * Versión que acepta el header crudo separado por comas.
+     */
+    public static String inferRoleFromScopesHeader(String scopesHeader) {
+        if (scopesHeader == null || scopesHeader.isBlank()) return ROLE_USER;
+        Set<String> scopes = Arrays.stream(scopesHeader.split(","))
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .collect(Collectors.toSet());
+        return inferRoleFromScopes(scopes);
     }
 }

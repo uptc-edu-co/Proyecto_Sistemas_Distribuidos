@@ -11,17 +11,19 @@ public class SupplierResponse {
     private String name;
     private String email;
     private String phone;
+    private String legalRepresentative;
     private Boolean is_active;
 
     public SupplierResponse() {
     }
 
-    public SupplierResponse(UUID id, String nit, String name, String email, String phone, Boolean is_active) {
+    public SupplierResponse(UUID id, String nit, String name, String email, String phone, String legalRepresentative, Boolean is_active) {
         this.id = id;
         this.nit = nit;
         this.name = name;
         this.email = email;
         this.phone = phone;
+        this.legalRepresentative = legalRepresentative;
         this.is_active = is_active;
     }
 
@@ -65,6 +67,14 @@ public class SupplierResponse {
         this.phone = phone;
     }
 
+    public String getLegalRepresentative() {
+        return legalRepresentative;
+    }
+
+    public void setLegalRepresentative(String legalRepresentative) {
+        this.legalRepresentative = legalRepresentative;
+    }
+
     public Boolean getIsActive() {
         return is_active;
     }
@@ -83,6 +93,7 @@ public class SupplierResponse {
                 supplier.getName(),
                 supplier.getEmail(),
                 supplier.getPhone(),
+                supplier.getLegalRepresentative(),
                 supplier.getIsActive()
         );
     }

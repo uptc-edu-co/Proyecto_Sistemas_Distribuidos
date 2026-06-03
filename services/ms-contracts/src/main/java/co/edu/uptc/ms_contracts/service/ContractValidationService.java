@@ -26,11 +26,5 @@ public class ContractValidationService {
         if (req.getSubject() == null || req.getSubject().isBlank()) {
             throw new ValidationException("The contract subject is required");
         }
-
-        String[] words = req.getSubject().trim().split("\\s+");
-        if (words.length > 200) {
-            throw new ValidationException(
-                    "The contract subject cannot exceed 200 words (current: " + words.length + ")");
-        }
     }
 }

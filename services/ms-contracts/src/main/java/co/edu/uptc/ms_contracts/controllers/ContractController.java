@@ -24,8 +24,11 @@ public class ContractController {
 
     @PostMapping
     @RequiresScope(RoleScopeCatalog.CREATE_CONTRACT)
-    public ResponseEntity<ContractResponse> create(@Valid @RequestBody CreateContractRequest req) {
-        ContractResponse response = service.createContract(req);
+    public ResponseEntity<ContractResponse> create(
+            @Valid @RequestBody CreateContractRequest req,
+            @RequestHeader("X-User") String changedBy,
+            @RequestHeader("X-Scopes") String scopes) {
+        ContractResponse response = service.createContract(req, changedBy, scopes);
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
@@ -33,9 +36,11 @@ public class ContractController {
     @RequiresScope(RoleScopeCatalog.UPDATE_CONTRACT)
     public ResponseEntity<ContractResponse> updateContract(
             @PathVariable UUID id,
-            @RequestBody UpdateContractRequest req) {
-        
-        ContractResponse response = service.updateContract(id, req);
+            @RequestBody UpdateContractRequest req,
+            @RequestHeader("X-User") String changedBy,
+            @RequestHeader("X-Scopes") String scopes) {
+
+        ContractResponse response = service.updateContract(id, req, changedBy, scopes);
         return new ResponseEntity<>(response, HttpStatus.OK);
     }
 

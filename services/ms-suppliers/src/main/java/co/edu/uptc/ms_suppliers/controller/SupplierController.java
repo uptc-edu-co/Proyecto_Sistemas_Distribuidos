@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,15 +34,22 @@ public class SupplierController {
     @PostMapping
     @RequiresScope("create:supplier")
     @ResponseStatus(HttpStatus.CREATED)
-    public SupplierResponse createSupplier(@Valid @RequestBody SupplierRequest request) {
-        return supplierService.createSupplier(request);
+    public SupplierResponse createSupplier(
+            @Valid @RequestBody SupplierRequest request,
+            @RequestHeader("X-User") String changedBy,
+            @RequestHeader("X-Scopes") String scopes) {
+        return supplierService.createSupplier(request, changedBy, scopes);
     }
 
     @PutMapping("/{id}")
     @RequiresScope("update:supplier")
     @ResponseStatus(HttpStatus.OK)
-    public SupplierResponse updateSupplier(@PathVariable UUID id, @Valid @RequestBody UpdateSupplierRequest request) {
-        return supplierService.updateSupplier(id, request);
+    public SupplierResponse updateSupplier(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateSupplierRequest request,
+            @RequestHeader("X-User") String changedBy,
+            @RequestHeader("X-Scopes") String scopes) {
+        return supplierService.updateSupplier(id, request, changedBy, scopes);
     }
 
     @GetMapping("/{id}")
