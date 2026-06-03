@@ -1,5 +1,6 @@
 package co.edu.uptc.ms_contracts.service;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import co.edu.uptc.shared.exceptions.ResourceNotFoundException;
 import co.edu.uptc.shared.security.RoleScopeCatalog;
 import co.edu.uptc.ms_contracts.client.SupplierClient;
+import co.edu.uptc.ms_contracts.client.dto.SupplierClientResponse;
 import co.edu.uptc.ms_contracts.dto.ContractResponse;
 import co.edu.uptc.ms_contracts.dto.CreateContractRequest;
 import co.edu.uptc.ms_contracts.dto.UpdateContractRequest;
@@ -134,6 +136,13 @@ public class ContractService {
         return repository.findAll().stream()
                 .map(ContractResponse::fromModel)
                 .toList();
+    }
+
+    public byte[] getContractPdf(UUID id) throws IOException {
+        Contract contract = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Contrato no encontrado con id: " + id));
+        SupplierClientResponse supplier = supplierClient.getSupplierById(contract.getSupplierId());
+        return pdfService.getOrGenerate(id, contract, supplier);
     }
 
 }

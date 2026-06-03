@@ -8,6 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.util.Optional;
+import java.util.UUID;
+
 @Service
 public class ContractPdfService {
 
@@ -30,5 +34,29 @@ public class ContractPdfService {
                 .contentType(PDF_CONTENT_TYPE)
                 .build();
         repository.save(pdf);
+    }
+
+    public boolean exists(UUID contractId) {
+        return repository.existsById(contractId);
+    }
+
+    public Optional<byte[]> find(UUID contractId) {
+        return repository.findById(contractId).map(ContractPdf::getPdfBytes);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public byte[] getOrGenerate(UUID contractId, Contract contract, SupplierClientResponse supplier) throws IOException {
+        Optional<byte[]> existing = repository.findById(contractId).map(ContractPdf::getPdfBytes);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        byte[] bytes = generator.generate(contract, supplier);
+        ContractPdf pdf = ContractPdf.builder()
+                .contractId(contractId)
+                .pdfBytes(bytes)
+                .contentType(PDF_CONTENT_TYPE)
+                .build();
+        repository.save(pdf);
+        return bytes;
     }
 }

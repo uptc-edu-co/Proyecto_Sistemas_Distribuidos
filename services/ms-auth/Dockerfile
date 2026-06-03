@@ -11,8 +11,8 @@ COPY ms-suppliers/pom.xml ./ms-suppliers/
 RUN mvn dependency:go-offline -pl ms-auth -am || true
 COPY shared/src ./shared/src
 COPY ms-auth/src ./ms-auth/src
-# In dev we run specific module
-CMD ["sh", "-c", "mvn install -N -DskipTests && mvn install -pl shared -DskipTests && mvn spring-boot:run -pl ms-auth -Dspring-boot.run.profiles=dev"]
+RUN mvn install -N -DskipTests && mvn install -pl shared -DskipTests
+CMD ["sh", "-c", "mvn spring-boot:run -pl ms-auth -Dspring-boot.run.profiles=dev"]
 
 # Stage: builder
 FROM base AS builder
