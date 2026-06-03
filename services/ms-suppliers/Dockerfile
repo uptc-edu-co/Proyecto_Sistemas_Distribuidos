@@ -11,7 +11,8 @@ COPY ms-suppliers/pom.xml ./ms-suppliers/
 RUN mvn dependency:go-offline -pl ms-suppliers -am || true
 COPY shared/src ./shared/src
 COPY ms-suppliers/src ./ms-suppliers/src
-CMD ["sh", "-c", "mvn install -N -DskipTests && mvn install -pl shared -DskipTests && mvn spring-boot:run -pl ms-suppliers -Dspring-boot.run.profiles=dev"]
+RUN mvn install -N -DskipTests && mvn install -pl shared -DskipTests
+CMD ["sh", "-c", "mvn spring-boot:run -pl ms-suppliers -Dspring-boot.run.profiles=dev"]
 
 # Stage: builder
 FROM base AS builder
